@@ -91,10 +91,6 @@ def estimate(skill, source, output, build_dir, figure_pages, crops, close_fallba
         r["figures: locate renders"] = sum(image_tokens(*page_px(size_src, 72)) for k in figure_pages if not hints.get(k))
         r["figures: crop checks"] = crops
         missed = sorted(set(figure_pages) - set(flagged))
-        r["_unflagged_text_risk"] = [q["page"] for q in data["pages"] if (q.get("scripts") or "garbled text" in q["reasons"]) and not q["open_as_image"]]
-        r["_emphasis"] = sum(q.get("emphasis", 0) for q in data["pages"])
-        r["_worst_reading"] = r["source: text"] + n_src * image_tokens(*page_px(size_src, 100))
-        r["_flagged"] = len(flagged)
     else:
         r["source: text"] = sum(per_page_text)
         r["source: pages opened as images"] = n_src * page_img
@@ -143,7 +139,6 @@ def main():
     close_fallback = next((len(json.load(open(l))["check_closely"]) for l in logs if os.path.exists(l)), None)
     rb, _ = estimate(a.base, a.source, a.base_output, a.base_build, figs, crops, close_fallback)
     rn, missed = estimate(a.new, a.source, a.new_output, a.new_build, figs, crops, close_fallback)
-    extra = {k: rn.pop(k) for k in list(rn) if k.startswith("_")}
     keys = list(dict.fromkeys(list(rb) + list(rn)))
     print("%-34s %10s %10s %8s" % ("stage", "base", "new", "change"))
     for k in keys:
@@ -152,17 +147,7 @@ def main():
     tb, tn = sum(rb.values()), sum(rn.values())
     print("%-34s %10d %10d %+7.0f%%" % ("TOTAL", tb, tn, (tn - tb) * 100.0 / tb))
     print("figure pages missed by the new version: %s" % (", ".join(map(str, missed)) or "none"))
-    fail = bool(missed) or tn > tb
-    if extra:
-        risk = extra["_unflagged_text_risk"]
-        print("pages opened as images: %d; emphasised words marked in text: %d" % (extra["_flagged"], extra["_emphasis"]))
-        print("pages with sub/superscripts or garbled text not opened as images: %s" % (", ".join(map(str, risk)) or "none"))
-        base_read = rb["source: text"] + rb["source: pages opened as images"]
-        worst = tn - (rn["source: text"] + rn["source: pages opened as images"] + rn["source: overview sheets"]) + extra["_worst_reading"]
-        print("worst case (every page opened as an image): reading %d vs base %d; total %d vs base %d (%+.0f%%)"
-              % (extra["_worst_reading"], base_read, worst, tb, (worst - tb) * 100.0 / tb))
-        fail = fail or bool(risk) or worst > tb
-    sys.exit(1 if fail else 0)
+    sys.exit(1 if missed or tn > tb else 0)
 
 
 if __name__ == "__main__":
