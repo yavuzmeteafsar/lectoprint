@@ -81,15 +81,18 @@ Lectoprint asks up to four short questions first (language, content type, questi
 lectoprint/            the skill (this folder is what goes into the zip)
   SKILL.md             instructions Claude follows
   scripts/doc_builder.py   PDF builder (ReportLab)
+  scripts/source_map.py    reads slides as text, lists the pages to look at as images
+  references/              read only when needed (diagrams, quiz preparation)
 examples/              sample PDFs and the scripts that build them
 tests/check_pdf.py     font and language checks run in CI
 tools/package.py       builds dist/lectoprint.zip
+tools/cost_estimate.py compares the estimated token cost of two skill versions on the same slides
 ```
 
 ## Development
 
 ```
-pip install reportlab matplotlib
+pip install reportlab matplotlib pdfplumber numpy pillow
 sudo apt-get install poppler-utils fonts-dejavu-core
 python3 examples/src/build_en_full.py
 python3 examples/src/build_hybrid_quick.py
@@ -178,15 +181,18 @@ Lectoprint önce en fazla dört kısa soru sorar (dil, içerik türü, sonda sor
 lectoprint/            skill'in kendisi (zip'e giren klasör)
   SKILL.md             Claude'un uyduğu talimatlar
   scripts/doc_builder.py   PDF oluşturucu (ReportLab)
+  scripts/source_map.py    slaytları metin olarak okur, görüntü olarak bakılacak sayfaları listeler
+  references/              sadece gerektiğinde okunur (diyagramlar, quiz hazırlığı)
 examples/              örnek PDF'ler ve onları üreten script'ler
 tests/check_pdf.py     CI'da çalışan font ve dil kontrolleri
 tools/package.py       dist/lectoprint.zip dosyasını oluşturur
+tools/cost_estimate.py iki skill versiyonunun aynı slaytlardaki tahmini token maliyetini karşılaştırır
 ```
 
 ### Geliştirme
 
 ```
-pip install reportlab matplotlib
+pip install reportlab matplotlib pdfplumber numpy pillow
 sudo apt-get install poppler-utils fonts-dejavu-core
 python3 examples/src/build_en_full.py
 python3 examples/src/build_hybrid_quick.py
