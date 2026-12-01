@@ -215,8 +215,52 @@ def footer_factory(text, page_fmt="Page %d"):
     return footer
 
 
+LOGO_PATHS = [
+    ("#FF7F50", "M430,472 C470,490 490,560 505,610 C520,660 540,727 575,727 H537 C480,727 450,640 430,602 Z"),
+    ("#0F766E", "M430,402 C480,404 510,470 540,550 C570,630 610,727 683,727 H575 C540,727 520,660 505,610 C490,560 470,490 430,472 Z"),
+    ("#0A4743", "M180,402 H430 V602 H180 Q167,602 167,589 V415 Q167,402 180,402 Z"),
+    ("#0F766E", "M515,276 H732 L837,376 V714 Q837,727 824,727 H713 C650,727 610,690 580,620 C555,560 530,500 502,453 V289 Q502,276 515,276 Z"),
+    ("#FF7F50", "M732,276 L837,376 H752 Q732,376 732,356 Z"),
+]
+LOGO_BARS = [(569, 444, 201, 25), (569, 502, 201, 25), (569, 561, 134, 25)]
+REPO_URL = "github.com/yavuzmeteafsar/lectoprint"
+
+
+def draw_logo(c, x, y, size):
+    s = size / 1000.0
+    P = lambda px, py: (x + px * s, y + size - py * s)
+    c.setFillColor(H("#F5E6CA")); c.roundRect(x, y, size, size, 170 * s, stroke=0, fill=1)
+    for col, d in LOGO_PATHS:
+        tok = re.findall(r"[A-Za-z]|-?\d+(?:\.\d+)?", d)
+        path = c.beginPath(); cur = (0.0, 0.0); i = 0
+        while i < len(tok):
+            op = tok[i]; i += 1
+            if op == "M":
+                cur = (float(tok[i]), float(tok[i + 1])); i += 2; path.moveTo(*P(*cur))
+            elif op == "L":
+                cur = (float(tok[i]), float(tok[i + 1])); i += 2; path.lineTo(*P(*cur))
+            elif op == "H":
+                cur = (float(tok[i]), cur[1]); i += 1; path.lineTo(*P(*cur))
+            elif op == "V":
+                cur = (cur[0], float(tok[i])); i += 1; path.lineTo(*P(*cur))
+            elif op == "C":
+                v = [float(t) for t in tok[i:i + 6]]; i += 6
+                path.curveTo(*(P(v[0], v[1]) + P(v[2], v[3]) + P(v[4], v[5]))); cur = (v[4], v[5])
+            elif op == "Q":
+                qx, qy, ex, ey = [float(t) for t in tok[i:i + 4]]; i += 4
+                c1 = (cur[0] + 2 / 3.0 * (qx - cur[0]), cur[1] + 2 / 3.0 * (qy - cur[1]))
+                c2 = (ex + 2 / 3.0 * (qx - ex), ey + 2 / 3.0 * (qy - ey))
+                path.curveTo(*(P(*c1) + P(*c2) + P(ex, ey))); cur = (ex, ey)
+            elif op == "Z":
+                path.close()
+        c.setFillColor(H(col)); c.drawPath(path, stroke=0, fill=1)
+    c.setFillColor(H("#F5E6CA"))
+    for bx, by, bw, bh in LOGO_BARS:
+        c.rect(x + bx * s, y + size - (by + bh) * s, bw * s, bh * s, stroke=0, fill=1)
+
+
 class Cover(Flowable):
-    def __init__(self, title, sub, lines, bottom):
+    def __init__(self, title, sub, lines, bottom=None):
         super().__init__(); self.title = title; self.sub = sub; self.lines = lines; self.bottom = bottom
     def wrap(self, aw, ah):
         return aw, ah - 2
@@ -224,6 +268,12 @@ class Cover(Flowable):
         c = self.canv
         c.saveState(); c.translate(-LM, -BM)
         c.setFillColor(NAVY); c.rect(0, 0, PW, PH, stroke=0, fill=1)
+        ls = 38; ly = PH - 46 - ls
+        draw_logo(c, LM, ly, ls)
+        c.setFillColor(colors.white); c.setFont("DVB", 15); c.drawString(LM + ls + 10, ly + 19, "Lectoprint")
+        c.setFillColor(H("#E9DDC5")); c.setFont("DV", 8.5); c.drawString(LM + ls + 10, ly + 5, REPO_URL)
+        uw = c.stringWidth(REPO_URL, "DV", 8.5)
+        c.linkURL("https://" + REPO_URL, (LM, ly, LM + ls + 10 + uw, ly + ls), relative=0)
         c.setFillColor(DBLUE); c.rect(0, PH * 0.38, PW, PH * 0.30, stroke=0, fill=1)
         c.setFillColor(CLBL); c.rect(LM, PH * 0.66, 70, 5, stroke=0, fill=1)
         c.setFillColor(colors.white); c.setFont("DVB", 30)
@@ -235,7 +285,8 @@ class Cover(Flowable):
         y = PH * 0.30
         for l in self.lines:
             c.drawString(LM, y, l); y -= 17
-        c.setFont("DVB", 9); c.setFillColor(CLBL); c.drawString(LM, 50, self.bottom)
+        if self.bottom and self.bottom.strip().lower() != "lectoprint":
+            c.setFont("DVB", 9); c.setFillColor(CLBL); c.drawString(LM, 50, self.bottom)
         c.restoreState()
 
 
@@ -374,7 +425,7 @@ class Doc:
         self.lang = lang; self.S = STR[lang]
         self.checks = {"def": [], "tf": [], "mc": []}; self._nchk = 0
     def add(self, x): self.f.append(x)
-    def cover(self, title_lines, sub, info_lines, bottom):
+    def cover(self, title_lines, sub, info_lines, bottom=None):
         self.f.append(Cover(title_lines, sub, info_lines, bottom)); self.f.append(PageBreak())
     def toc(self, entries):
         self.sec_hdr("0", self.S["toc"])

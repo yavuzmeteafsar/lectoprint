@@ -13,7 +13,7 @@ import checks
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "Lectoprint_EN_Full_Notes.pdf")
 d = db.Doc(OUT, "Lectoprint sample · Finite Automata: NFA → DFA · Full notes (EN)", "Finite Automata: NFA to DFA", "Lectoprint", lang="en")
 d.cover(["Finite Automata", "NFA → DFA"], "Full lecture notes with exam practice",
-        ["Mode: English (default)", "Content: full notes, a 10-question check after each topic, 12 / 10 / 6 / 10 exam questions", "Source: original sample notes written for this example"], "LECTOPRINT")
+        ["Mode: English (default)", "Content: full notes, a 10-question check after each topic, 12 / 10 / 6 / 10 exam questions", "Source: original sample notes written for this example"])
 d.toc([("1", "Deterministic Finite Automata"), ("2", "Nondeterministic Finite Automata"), ("3", "Subset Construction"),
        ("4", "ε-NFAs and ε-closure"), ("5", "Glossary"), ("6", "Exam Practice"), ("7", "Key Exam Points")])
 

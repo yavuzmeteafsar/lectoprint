@@ -13,7 +13,7 @@ import checks
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "Lectoprint_Hybrid_Quick_Review.pdf")
 d = db.Doc(OUT, "Lectoprint örneği · Finite Automata: NFA → DFA · Hızlı tekrar (TR+EN)", "Finite Automata: NFA to DFA", "Lectoprint", lang="hybrid")
 d.cover(["Finite Automata", "NFA → DFA"], "Sınav öncesi hızlı tekrar",
-        ["Mod: Hibrit (Türkçe açıklama + İngilizce orijinal)", "İçerik: kısa konu anlatımı, her konu sonunda 6 soru, 8 / 8 / 3 / 8 sınav sorusu", "Kaynak: bu örnek için yazılmış özgün notlar"], "LECTOPRINT")
+        ["Mod: Hibrit (Türkçe açıklama + İngilizce orijinal)", "İçerik: kısa konu anlatımı, her konu sonunda 6 soru, 8 / 8 / 3 / 8 sınav sorusu", "Kaynak: bu örnek için yazılmış özgün notlar"])
 d.toc([("1", "DFA ve NFA"), ("2", "Subset Construction"), ("3", "Tanım Sözlüğü"), ("4", "Sınav Pratiği"), ("5", "Sınav Kritik Noktaları Özeti")])
 
 d.sec_hdr("1", "DFA ve NFA")

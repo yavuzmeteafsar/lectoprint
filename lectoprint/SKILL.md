@@ -189,7 +189,7 @@ When the user is preparing for a specific quiz (for example a question a friend 
 | Method | Purpose |
 |---|---|
 | `Doc(path, footer_text, title, author, lang)` | The document. `lang`: `"en"` (default), `"hybrid"`, `"tr"`. `footer_text` is printed on every page. |
-| `cover(title_lines, sub, info_lines, bottom)` | Cover page. 1–3 title lines. |
+| `cover(title_lines, sub, info_lines, bottom=None)` | Cover page. 1–3 title lines. The Lectoprint logo, name and repository address are drawn top left automatically; `bottom` is an optional extra line. |
 | `toc([(no, title), ...])` | Contents page. |
 | `sec_hdr(no, text, bg=DEEP)` | Section bar. `bg`: `DEEP` (topic sections), `PRIMARY` (glossary, exam practice, source questions), `PDARK` (original question), `SUMMARY` (key points). |
 | `h2`, `h3`, `body`, `bullets([..])`, `sp(h)` | Headings, paragraphs, lists. ReportLab mini-HTML works: `<b>`, `<i>`, `<sub>`, `<super>`, `<font color>`. |
