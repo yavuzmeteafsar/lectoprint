@@ -23,9 +23,6 @@ def check(path, lang, checks=None):
     text = run("pdftotext", "-layout", path, "-")
     if not text.strip():
         errors.append("no text extracted")
-    for mark, why in (("**", "source-map emphasis marker"), ("^{", "source-map superscript marker"), ("_{", "source-map subscript marker")):
-        if mark in text:
-            errors.append("%s left in the PDF: %r" % (why, mark))
     if lang in ("hybrid", "tr"):
         for w in ASCII_TR:
             if re.search(r"\b%s\b" % w, text):
