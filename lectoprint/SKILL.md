@@ -132,7 +132,7 @@ Every topic section of full notes and quick review ends with a Check Yourself bl
 
 - **Where**: after the last content of a topic section (`sec_hdr` with `DEEP`), before the next `sec_hdr`. Not after `h2` subsections. A topic section too short to support distinct questions (for example one definition and a box) shares one block with the next topic section, placed after the later one, with `covers="3–4"`; if it is the last topic section, it shares with the previous one.
 - **Counts**, fixed per block: full notes 4 definition, 3 true/false, 3 multiple choice; quick review 2, 2, 2.
-- **Layout**: all questions first without answers, then the Answers block directly below with every answer and its explanation. `section_check` draws both; do not build them from `q_box`/`hl_box`.
+- **Layout**: all questions first without answers, each in a question box labelled like Exam Practice (Definition n, T/F n, MC n), then the Answers heading with every answer and its explanation in a yellow box under the same label. `section_check` draws both; do not build them yourself.
 - **Scope**: only what has been covered in this section and earlier ones. Never ask about something explained later.
 - **Definition questions**: "Define X", "What does it mean that…", "Distinguish X from Y". The answer is the source's definition with its keywords in `<b>`, plus one clause on why the keyword matters.
 - **True/false**: balance True and False; build false statements from the source's typical traps (numbers, direction, "only one", "always", DFA/NFA-style swaps). A False answer must give the corrected statement.
