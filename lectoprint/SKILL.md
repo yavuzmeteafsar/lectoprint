@@ -31,10 +31,10 @@ Also settle, usually from context without asking:
 Slides are read as text first; only pages with visual content are looked at as images. Every figure still ends up in the PDF (Section 5).
 
 1. Convert `.pptx` to PDF first: `soffice --headless --convert-to pdf`. Then run the source map with the builder's folder (Section 8 shows how to find it): `python3 <scripts>/source_map.py source.pdf map/`. If `pdfplumber` is missing, `pip install pdfplumber` first.
-2. It writes `map/text.txt` (the text of every page, with page breaks), `map/pages.json`, and overview sheets of 12 pages each, and prints the pages to open as images with the reason (image, drawing, visual content, little text) and crop hints.
+2. It writes `map/text.txt`, `map/pages.json` and overview sheets of 12 pages each, and prints the pages to open as images with the reason (image, drawing, visual content, little text, sub/superscript, garbled text) and crop hints. `text.txt` has one `=== p.N ===` block per page with repeated header and footer text removed; `**x**` marks words that are bold or coloured in the source (the instructor's emphasis, a good guide to the keywords in the glossary and the questions), `^{x}` and `_{x}` mark super- and subscripts.
 3. Read `map/text.txt` for all text. Do not open the whole PDF with a file reader and do not render pages that are not listed.
-4. Open **every listed page** as an image: `pdftoppm -png -r 100 -f N -l N source.pdf map/pN`. Read figures on them closely.
-5. Look at the overview sheets once. If a page that is not listed shows a figure, a photo, a chart or a table drawn as an image, open it too. When in doubt, open it: a missed figure costs more than an extra page.
+4. Open **every listed page** as an image: `pdftoppm -png -r 100 -f N -l N source.pdf map/pN`. Read figures and formulas on them closely; where the image and `text.txt` disagree, the image wins. If small text or a formula is hard to read, render that page again at `-r 150`.
+5. If the source map says most pages have visual content, open every page as an image; there are no overview sheets then. Otherwise look at the overview sheets once. If a page that is not listed shows a figure, a photo, a chart or a table drawn as an image, open it too. When in doubt, open it: a missed figure costs more than an extra page.
 6. If `text.txt` is almost empty or garbled (a scanned PDF), skip steps 3–5 and read every page as an image.
 7. If the pages are already visible in the conversation, do not open them again; still run the source map for its crop hints.
 
