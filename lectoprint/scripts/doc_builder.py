@@ -270,21 +270,51 @@ class Cover(Flowable):
         c.setFillColor(NAVY); c.rect(0, 0, PW, PH, stroke=0, fill=1)
         ls = 38; ly = PH - 46 - ls
         draw_logo(c, LM, ly, ls)
-        c.setFillColor(colors.white); c.setFont("DVB", 15); c.drawString(LM + ls + 10, ly + 19, "Lectoprint")
+        c.setFillColor(CORAL); c.setFont("DVB", 15); c.drawString(LM + ls + 10, ly + 19, "LECTOPRINT")
         c.setFillColor(H("#E9DDC5")); c.setFont("DV", 8.5); c.drawString(LM + ls + 10, ly + 5, REPO_URL)
         uw = c.stringWidth(REPO_URL, "DV", 8.5)
         c.linkURL("https://" + REPO_URL, (LM, ly, LM + ls + 10 + uw, ly + ls), relative=0)
         c.setFillColor(DBLUE); c.rect(0, PH * 0.38, PW, PH * 0.30, stroke=0, fill=1)
         c.setFillColor(CLBL); c.rect(LM, PH * 0.66, 70, 5, stroke=0, fill=1)
-        c.setFillColor(colors.white); c.setFont("DVB", 30)
-        y = PH * 0.60
-        for t in self.title:
-            c.drawString(LM, y, t); y -= 38
-        c.setFont("DV", 14); c.setFillColor(H("#F5E6CA")); c.drawString(LM, y - 6, self.sub)
-        c.setFont("DV", 10.5); c.setFillColor(H("#E9DDC5"))
+        avail = PW - 2 * LM
+        room = PH * 0.28 - 22 - 40 - 14 - 12
+        def wrap(fs):
+            out = []
+            for t in self.title:
+                line = ""
+                for w in t.split():
+                    trial = (line + " " + w).strip()
+                    if line and c.stringWidth(trial, "DVB", fs) > avail:
+                        out.append(line); line = w
+                    else:
+                        line = trial
+                out.append(line)
+            return out
+        fs = 45
+        lines = wrap(fs)
+        while fs > 26 and (fs + (len(lines) - 1) * fs * 1.2 > room or max(c.stringWidth(t, "DVB", fs) for t in lines) > avail):
+            fs -= 2; lines = wrap(fs)
+        c.setFillColor(colors.white); c.setFont("DVB", fs)
+        y = PH * 0.66 - 22 - fs
+        for t in lines:
+            c.drawString(LM, y, t); y -= fs * 1.2
+        c.setFont("DV", 14); c.setFillColor(H("#F5E6CA")); c.drawString(LM, y + fs * 1.2 - 40, self.sub)
         y = PH * 0.30
         for l in self.lines:
-            c.drawString(LM, y, l); y -= 17
+            head, sep, rest = l.partition(":")
+            x = LM
+            if sep:
+                c.setFont("DVB", 12); c.setFillColor(CORAL); c.drawString(x, y, head + ":")
+                x += c.stringWidth(head + ": ", "DVB", 12); l = rest.strip()
+            c.setFont("DV", 12); c.setFillColor(H("#F5E6CA"))
+            line = ""
+            for w in l.split():
+                trial = (line + " " + w).strip()
+                if line and x + c.stringWidth(trial, "DV", 12) > PW - LM:
+                    c.drawString(x, y, line); y -= 16; line = w
+                else:
+                    line = trial
+            c.drawString(x, y, line); y -= 21
         if self.bottom and self.bottom.strip().lower() != "lectoprint":
             c.setFont("DVB", 9); c.setFillColor(CLBL); c.drawString(LM, 50, self.bottom)
         c.restoreState()
