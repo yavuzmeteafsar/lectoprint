@@ -155,6 +155,8 @@ def analyse(path):
                 reasons.append("visual content")
             if chars < LOW_TEXT and k not in (1, n):
                 reasons.append("little text")
+            if chars < 20 and any((b[2] - b[0]) * (b[3] - b[1]) / area > 0.5 for b in imgs):
+                reasons.append("scanned page")
             if scripts:
                 reasons.append("sub/superscript")
             if _garbled(raw_text):

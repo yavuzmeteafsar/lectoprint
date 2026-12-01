@@ -6,7 +6,7 @@ dependencies: python>=3.8, reportlab>=4.0, matplotlib>=3.7, pdfplumber>=0.10, nu
 
 # Lectoprint
 
-Lectoprint produces one kind of output: a printable study PDF built from the user's course material, with the reasoning flow **why → example → question**, not memorisation. Everything the skill needs is in this file plus `scripts/doc_builder.py` next to it.
+Lectoprint produces one kind of output: a printable study PDF built from the user's course material, with the reasoning flow **why → example → question**, not memorisation. Everything the skill needs is in this file, the two scripts in `scripts/` (`doc_builder.py`, `source_map.py`) and the short guides in `references/`, read only when a section points to them.
 
 The goal: nothing in the source is skipped, every claim is traceable to a slide or page, and the PDF works as the last thing a student reads before an exam.
 
@@ -31,7 +31,7 @@ Also settle, usually from context without asking:
 Slides are read as text first; only pages with visual content are looked at as images. Every figure still ends up in the PDF (Section 5).
 
 1. Convert `.pptx` to PDF first: `soffice --headless --convert-to pdf`. Then run the source map with the builder's folder (Section 8 shows how to find it): `python3 <scripts>/source_map.py source.pdf map/`. If `pdfplumber` is missing, `pip install pdfplumber` first.
-2. It writes `map/text.txt`, `map/pages.json` and overview sheets of 12 pages each, and prints the pages to open as images with the reason (image, drawing, visual content, little text, sub/superscript, garbled text) and crop hints. `text.txt` has one `=== p.N ===` block per page with repeated header and footer text removed; `**x**` marks words that are bold or coloured in the source (the instructor's emphasis, a good guide to the keywords in the glossary and the questions), `^{x}` and `_{x}` mark super- and subscripts.
+2. It writes `map/text.txt`, `map/pages.json` and overview sheets of 12 pages each, and prints the pages to open as images with the reason (image, drawing, visual content, little text, scanned page, sub/superscript, garbled text) and crop hints. `text.txt` has one `=== p.N ===` block per page with repeated header and footer text removed; `**x**` marks words that are bold or coloured in the source (the instructor's emphasis, a good guide to the keywords in the glossary and the questions), `^{x}` and `_{x}` mark super- and subscripts.
 3. Read `map/text.txt` for all text. Do not open the whole PDF with a file reader and do not render pages that are not listed.
 4. Open **every listed page** as an image: `pdftoppm -png -r 100 -f N -l N source.pdf map/pN`. Read figures and formulas on them closely; where the image and `text.txt` disagree, the image wins. If small text or a formula is hard to read, render that page again at `-r 150`.
 5. If the source map says most pages have visual content, open every page as an image; there are no overview sheets then. Otherwise look at the overview sheets once. If a page that is not listed shows a figure, a photo, a chart or a table drawn as an image, open it too. When in doubt, open it: a missed figure costs more than an extra page.
@@ -65,6 +65,7 @@ Pass the mode to the builder: `Doc(..., lang="en" | "hybrid" | "tr")`. The build
 
 ### 2.3 All modes
 
+- The markers in `map/text.txt` never reach the PDF: `^{x}` becomes `<super>x</super>` and `_{x}` becomes `<sub>x</sub>` (or the whole expression goes into `math()`); `**x**` only tells you the source emphasised x, so decide whether it deserves `<b>` and drop the asterisks.
 - No Unicode sub/superscript characters (₀₁²); use `<sub>` and `<super>`. Symbols like ε δ Σ ∅ → ∪ draw directly.
 - Display maths (integrals, sums, fractions, Greek-heavy formulas) go through `math()`, which renders LaTeX-style mathtext. `formula()` stays for step-by-step plain-text calculations and tables of values. It supports a LaTeX subset (matplotlib mathtext): no `\iff`, `\text{}` or matrices. Use `\Leftrightarrow`, `\mathrm{}`, and put matrices in a `grid()`. A parse error names the failing line.
 
@@ -209,7 +210,7 @@ When the user is preparing for a specific quiz (for example a question a friend 
 | `def_tbl([(left, right), ...], w0)` | Two-column definition table. |
 | `grid(header, rows, widths, mono_cols, hl_rows, red_rows, green_rows, caption)` | General table. Row colours: hl yellow (attention), red (rejected/error), green (accepted/correct). |
 | `code_block_hl(code, lang, label)` | Dark+ highlighted code. `lang`: python, java, c, cpp, javascript, sql, bash, matlab, verilog, vhdl; anything else is uncoloured. Lines starting with `!!` are red. Long blocks split across pages. |
-| `diagram(w, h, states, edges, caption)` | State diagram / directed network (below). |
+| `diagram(w, h, states, edges, caption)` | State diagram / directed network (see Diagrams below). |
 | `image(path, width_frac, caption)` | Cropped figure or screenshot; `width_frac` of the text width (default 0.75), shrunk to fit the page height. |
 | `page_break()`, `build()` | Page break, write the PDF. |
 
@@ -220,7 +221,7 @@ Before the first `diagram()` call, read `references/diagrams.md` next to this fi
 ## 9. Check and deliver
 
 1. Preview: `build()` prints the pages that hold diagrams, tables, images, code or maths and writes them to `out.pages.json`. Render all pages at `-r 40`, combine them into sheets of 12 (4 columns) with PIL and look at each sheet for layout. Open at `-r 110` only the pages `build()` listed and any page where a sheet shows a problem. Check for overflowing text, broken tables, overlapping diagram labels, loop labels outside their box, empty pages. **Check Yourself check**: every topic section (or shared pair) ends with exactly one block with the counts of Section 4.5, and the Answers block follows it. **Figure check**: count the figures in the source and confirm each one is in the PDF (drawn, screenshot, or "see source" line), and that crops are complete and legible.
-2. Language check: `pdffonts out.pdf` must list only embedded DejaVu fonts for text. In hybrid and tr modes `pdftotext out.pdf -` must not contain ASCII-flattened Turkish such as "Donusum", "Adim", "icin", "cunku". In tr mode there must be no untranslated English sentences outside acronyms and the parenthesised first definitions.
+2. Language check: `pdffonts out.pdf` must list only embedded DejaVu fonts for text. In hybrid and tr modes `pdftotext out.pdf -` must not contain ASCII-flattened Turkish such as "Donusum", "Adim", "icin", "cunku". In tr mode there must be no untranslated English sentences outside acronyms and the parenthesised first definitions. In every mode it must not contain the source-map markers `**`, `^{` or `_{`.
 3. Fix and rebuild if needed.
 4. Copy the PDF to the outputs folder with a meaningful name (e.g. `Automata_NFA_to_DFA_QuickReview.pdf`) and send it to the user.
 5. In the reply, state only the page count, the sections covered and any assumptions. Do not repeat the content.
