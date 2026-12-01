@@ -1,7 +1,7 @@
 ---
 name: lectoprint
 description: "Turns slides or notes into an exam-ready study PDF: full notes, quick review or question bank; English, hybrid TR+EN or Turkish. Use for study PDF, ders PDF'i, sınav notu, hızlı tekrar."
-dependencies: python>=3.8, reportlab>=4.0, matplotlib>=3.7, pdfplumber>=0.10, numpy, pillow
+dependencies: python>=3.8, reportlab>=4.0, matplotlib>=3.7
 ---
 
 # Lectoprint
@@ -25,18 +25,6 @@ Also settle, usually from context without asking:
 - **Topic title** — used on the cover, footer and file name.
 - **Source** — uploaded files, project files, or this conversation. If the source is the conversation, carry every subtopic, question and example from it into the PDF.
 - **Subject style** (mix if needed): conceptual/theoretical, programming, commands/workflow, exam preparation for a specific quiz (Section 6).
-
-### 1.1 Reading the source
-
-Slides are read as text first; only pages with visual content are looked at as images. Every figure still ends up in the PDF (Section 5).
-
-1. Convert `.pptx` to PDF first: `soffice --headless --convert-to pdf`. Then run the source map with the builder's folder (Section 8 shows how to find it): `python3 <scripts>/source_map.py source.pdf map/`. If `pdfplumber` is missing, `pip install pdfplumber` first.
-2. It writes `map/text.txt` (the text of every page, with page breaks), `map/pages.json`, and overview sheets of 12 pages each, and prints the pages to open as images with the reason (image, drawing, visual content, little text) and crop hints.
-3. Read `map/text.txt` for all text. Do not open the whole PDF with a file reader and do not render pages that are not listed.
-4. Open **every listed page** as an image: `pdftoppm -png -r 100 -f N -l N source.pdf map/pN`. Read figures on them closely.
-5. Look at the overview sheets once. If a page that is not listed shows a figure, a photo, a chart or a table drawn as an image, open it too. When in doubt, open it: a missed figure costs more than an extra page.
-6. If `text.txt` is almost empty or garbled (a scanned PDF), skip steps 3–5 and read every page as an image.
-7. If the pages are already visible in the conversation, do not open them again; still run the source map for its crop hints.
 
 ## 2. Language modes
 
@@ -160,7 +148,7 @@ Every figure in the source must appear in the PDF, unless the user said no to fi
 
 - **Redraw** with `diagram()` when it can be reproduced exactly (automata, state diagrams, directed networks, simple graphs). Node names, arrow directions, labels and known/unknown distinctions must match the source.
 - **Screenshot** everything else (circuits, function plots, curves, geometry, photos, complex illustrations, tables drawn as images) with `image()`. If unsure, screenshot; an approximate redraw is worse than a correct screenshot.
-- **Cropping**: crop only the figure at high resolution: `pdftoppm -png -r 200 -f N -l N -x X -y Y -W W -H H source.pdf fig_sN` (X, Y, W, H in 200-dpi pixels). The source map prints these values for each detected figure; use them, and only render the page at low resolution to locate a figure that has no hint. Open the crop and check that labels, arrows and values are all inside and no extra text is; adjust and crop again if not.
+- **Cropping**: render the page at low resolution to locate the figure, then crop only the figure at high resolution: `pdftoppm -png -r 200 -f N -l N -x X -y Y -W W -H H source.pdf fig_sN` (X, Y, W, H in 200-dpi pixels). Open the crop and check that labels, arrows and values are all inside and no extra text is. Convert `.pptx` sources first with `soffice --headless --convert-to pdf`.
 - **Placement**: right after the `q_box`/`src_box` of the example it belongs to, before the solution steps. Repeat it if the solution needs it again.
 - **Caption**: source and page — "Source: Week 4 Workbook, p.4 (screenshot)" or "(redrawn)".
 - **Reading check**: verify everything read off a figure (polarity, arrow direction, axis values) by looking closely. If it is ambiguous, say so in a `warn_box` as an Assumption and include the screenshot anyway.
@@ -169,7 +157,13 @@ Every figure in the source must appear in the PDF, unless the user said no to fi
 
 ## 6. Exam preparation for a specific quiz
 
-When the user is preparing for a specific quiz (for example a question a friend described), read `references/quiz_prep.md` next to this file and follow it.
+When the user is preparing for a specific quiz (for example a question a friend described):
+
+1. **Section 0 – What we know**: tabulate the known facts (machine, requirements, unknowns). If the description is ambiguous, list the possible readings and say which one you take as primary.
+2. **Closest questions in the sources**: pick the slide examples and recitation questions closest to the description. For each, a "Why this question?" paragraph linking it to the exam, then a full step-by-step solution.
+3. **Original question**: write the closest question in the source's format and solve every part. If ambiguous, add a variant for the other reading.
+4. Conceptual sub-questions get an explanation based on the source's sentences and a **model answer** in an `hl_box`.
+5. If there was an earlier quiz, explain the difference in an `info_box`.
 
 ## 7. Verification
 
@@ -215,11 +209,15 @@ When the user is preparing for a specific quiz (for example a question a friend 
 
 ### Diagrams
 
-Before the first `diagram()` call, read `references/diagrams.md` next to this file: state and edge format, bends, loops and label placement.
+- `states`: list of `(name, x, y, flags)`. flags: `("start",)`, `("acc",)`, `("start", "acc")`, `()`, or `{"start": 1, "sdir": 215}` to set the start arrow direction in degrees (default 180 = from the left).
+- `edges`: `dict(s=source, d=target, l=label, bend=curvature, lp=label position 0–1, off=label offset, ang=loop direction)`.
+- For a pair of opposite arrows give both the same positive `bend` (10–16); they separate into two arcs.
+- A loop (`s == d`) puts its label about 45 pt from the node; near the edge of the box turn the loop inward with `ang` or increase `h`.
+- Use `lp` (0.25–0.4) on crossing edges to keep labels apart. Check every diagram in the preview.
 
 ## 9. Check and deliver
 
-1. Preview: `build()` prints the pages that hold diagrams, tables, images, code or maths and writes them to `out.pages.json`. Render all pages at `-r 40`, combine them into sheets of 12 (4 columns) with PIL and look at each sheet for layout. Open at `-r 110` only the pages `build()` listed and any page where a sheet shows a problem. Check for overflowing text, broken tables, overlapping diagram labels, loop labels outside their box, empty pages. **Check Yourself check**: every topic section (or shared pair) ends with exactly one block with the counts of Section 4.5, and the Answers block follows it. **Figure check**: count the figures in the source and confirm each one is in the PDF (drawn, screenshot, or "see source" line), and that crops are complete and legible.
+1. Preview: `pdftoppm -png -r 60 out.pdf prev/pg`, combine pages into sheets of six with PIL and look at each. Look at diagram and table-heavy pages at `-r 110`. Check for overflowing text, broken tables, overlapping diagram labels, loop labels outside their box, empty pages. **Check Yourself check**: every topic section (or shared pair) ends with exactly one block with the counts of Section 4.5, and the Answers block follows it. **Figure check**: count the figures in the source and confirm each one is in the PDF (drawn, screenshot, or "see source" line), and that crops are complete and legible.
 2. Language check: `pdffonts out.pdf` must list only embedded DejaVu fonts for text. In hybrid and tr modes `pdftotext out.pdf -` must not contain ASCII-flattened Turkish such as "Donusum", "Adim", "icin", "cunku". In tr mode there must be no untranslated English sentences outside acronyms and the parenthesised first definitions.
 3. Fix and rebuild if needed.
 4. Copy the PDF to the outputs folder with a meaningful name (e.g. `Automata_NFA_to_DFA_QuickReview.pdf`) and send it to the user.

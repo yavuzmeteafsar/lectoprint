@@ -452,7 +452,6 @@ class Doc:
         tb.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), LTEAL), ("BOX", (0, 0), (-1, -1), 0.6, MID),
                                 ("LEFTPADDING", (0, 0), (-1, -1), 12), ("TOPPADDING", (0, 0), (-1, -1), 7),
                                 ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
-        tb._lp_kind = "math"
         self.f.append(Spacer(1, 2)); self.f.append(KeepTogether([tb])); self.f.append(Spacer(1, 7))
     def formula(self, lines):
         tb = Table([[[Paragraph(l, ST["mono"]) for l in lines]]], colWidths=[TW])
@@ -481,13 +480,12 @@ class Doc:
         sty += [("BACKGROUND", (0, i + 1), (-1, i + 1), RLIGHT) for i in red_rows]
         sty += [("BACKGROUND", (0, i + 1), (-1, i + 1), GLIGHT) for i in green_rows]
         tb.setStyle(TableStyle(sty))
-        tb._lp_kind = "table"
         items = [tb] + ([Spacer(1, 2), Paragraph(caption, ST["cap"])] if caption else [])
         self.f.append(KeepTogether(items)); self.f.append(Spacer(1, 8))
     def code_block_hl(self, code, lang="python", label=None):
-        self.f.append(Spacer(1, 3)); cb = CodeBlock(code.strip("\n"), lang, label); cb._lp_kind = "code"; self.f.append(cb); self.f.append(Spacer(1, 8))
+        self.f.append(Spacer(1, 3)); self.f.append(CodeBlock(code.strip("\n"), lang, label)); self.f.append(Spacer(1, 8))
     def diagram(self, w, h, states, edges, caption=None):
-        self.f.append(Spacer(1, 2)); fa = FA(w, h, states, edges, caption); fa._lp_kind = "diagram"; self.f.append(fa); self.f.append(Spacer(1, 8))
+        self.f.append(Spacer(1, 2)); self.f.append(FA(w, h, states, edges, caption)); self.f.append(Spacer(1, 8))
     def image(self, path, width_frac=0.75, caption=None):
         iw, ih = ImageReader(path).getSize()
         w = TW * width_frac; h = w * ih / iw
@@ -495,7 +493,7 @@ class Doc:
         if h > maxh:
             h = maxh; w = h * iw / ih
         img = Image(path, width=w, height=h)
-        img.hAlign = "CENTER"; img._lp_kind = "image"
+        img.hAlign = "CENTER"
         items = [img] + ([Spacer(1, 3), Paragraph(caption, ST["cap"])] if caption else [])
         self.f.append(Spacer(1, 4)); self.f.append(KeepTogether(items)); self.f.append(Spacer(1, 8))
     def _panel(self, rows, bg, brd):
@@ -579,15 +577,4 @@ class Doc:
                             title=self.title, author=self.author, initialFontName="DV", initialFontSize=10)
         fr = Frame(LM, BM, TW, PH - TM - BM, id="f", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
         d.addPageTemplates([PageTemplate(id="p", frames=[fr], onPage=footer_factory(self.footer_text, self.S["page"]))])
-        seen = {}
-        def after(fl):
-            k = getattr(fl, "_lp_kind", None)
-            if k:
-                seen.setdefault(d.page, set()).add(k)
-        d.afterFlowable = after
         d.build(self.f)
-        import json
-        log = os.path.splitext(self.path)[0] + ".pages.json"
-        with open(log, "w") as fh:
-            json.dump(dict(pages=d.page, check_closely={str(k): sorted(v) for k, v in sorted(seen.items())}), fh, indent=1)
-        print("pages: %d; check closely: %s" % (d.page, ", ".join("%d (%s)" % (k, "/".join(sorted(v))) for k, v in sorted(seen.items())) or "none"))
