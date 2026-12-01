@@ -46,22 +46,26 @@ def tr_fix(x, seen):
     return x
 
 
-def practice(d, no, lang, counts, bg):
+def practice(d, no, lang, counts, bg, skip=None):
     s = L[lang]
     seen = set()
     fx = (lambda v: tr_fix(v, seen)) if lang == "tr" else (lambda v: v)
     t = lang == "tr"
     pg = "s." if t else "p."
     n_tf, n_mc, n_oe, n_df = counts
+    skip = skip or {}
+    pick = lambda kind, items: [x for j, x in enumerate(items) if j not in skip.get(kind, ())]
     d.sec_hdr(no, s["title"], bg=bg)
     d.info_box(*s["note"])
     d.h2("%s.1 %s (%d)" % (no, s["tf"], n_tf))
-    for i, (en, tr, ok, ren, rtr, p) in enumerate(bank.TF[:n_tf], 1):
+    k = d.practice_items("tf", n_tf)
+    for i, (en, tr, ok, ren, rtr, p) in enumerate(pick("tf", bank.TF)[:n_tf - k], k + 1):
         d.add(CondPageBreak(3.5 * cm))
         d.q_box(s["tfl"] % i, fx(tr) if t else en)
         d.hl_box("<b>%s</b> %s (%s%d)" % (s["T"] if ok else s["F"], fx(rtr) if t else ren, pg, p))
     d.h2("%s.2 %s (%d)" % (no, s["mc"], n_mc))
-    for i, (qen, qtr, oen, otr, a, ren, rtr, p) in enumerate(bank.MC[:n_mc], 1):
+    k = d.practice_items("mc", n_mc)
+    for i, (qen, qtr, oen, otr, a, ren, rtr, p) in enumerate(pick("mc", bank.MC)[:n_mc - k], k + 1):
         opts = otr if t else oen
         d.add(CondPageBreak(6 * cm))
         d.q_box(s["mcl"] % i, [fx(qtr) if t else qen] + ["%s) %s" % (k, fx(o) if t else o) for k, o in zip("abcd", opts)])
@@ -73,7 +77,8 @@ def practice(d, no, lang, counts, bg):
         d.hl_box(fx(atr) if t else aen, title=s["model"])
     d.h2("%s.4 %s (%d)" % (no, s["df"], n_df))
     d.info_box(*s["how"])
-    for i, (qen, qtr, aen, atr) in enumerate(bank.DEF[:n_df], 1):
+    k = d.practice_items("def", n_df)
+    for i, (qen, qtr, aen, atr) in enumerate(pick("def", bank.DEF)[:n_df - k], k + 1):
         d.add(CondPageBreak(6 * cm))
         d.q_box(s["dfl"] % i, fx(qtr) if t else qen)
         d.hl_box(fx(atr) if t else aen, title=s["model"])

@@ -8,11 +8,12 @@ import doc_builder as db
 import bank
 import figs
 import practice
+import checks
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "Lectoprint_EN_Full_Notes.pdf")
 d = db.Doc(OUT, "Lectoprint sample · Finite Automata: NFA → DFA · Full notes (EN)", "Finite Automata: NFA to DFA", "Lectoprint", lang="en")
 d.cover(["Finite Automata", "NFA → DFA"], "Full lecture notes with exam practice",
-        ["Mode: English (default)", "Content: full notes + 12 / 10 / 6 / 10 questions", "Source: original sample notes written for this example"], "LECTOPRINT")
+        ["Mode: English (default)", "Content: full notes, a 10-question check after each topic, 12 / 10 / 6 / 10 exam questions", "Source: original sample notes written for this example"], "LECTOPRINT")
 d.toc([("1", "Deterministic Finite Automata"), ("2", "Nondeterministic Finite Automata"), ("3", "Subset Construction"),
        ("4", "ε-NFAs and ε-closure"), ("5", "Glossary"), ("6", "Exam Practice"), ("7", "Key Exam Points")])
 
@@ -29,6 +30,7 @@ d.def_tbl([("Q", "Finite set of states."), ("Σ", "Input alphabet: a finite, non
 d.body("A DFA accepts a string w when the run that starts in q<sub>0</sub> and follows w ends in F. Using the extended transition function:")
 d.math([r"\hat\delta(q,\varepsilon)=q,\qquad \hat\delta(q,wa)=\delta(\hat\delta(q,w),a)", r"w\in L(A)\Leftrightarrow \hat\delta(q_0,w)\in F"])
 d.warn_box("If F = ∅ the DFA accepts nothing, not even the empty string ε. A DFA with no accepting states recognises the empty language ∅.")
+d.section_check(**checks.FULL["dfa"])
 
 d.sec_hdr("2", "Nondeterministic Finite Automata")
 d.h2("2.1 What and why")
@@ -42,6 +44,7 @@ d.diagram(390, 105, figs.NFA_STATES, figs.NFA_EDGES, "NFA N for strings ending i
 d.body("q<sub>0</sub> reads any prefix. On a 0 it may also <i>guess</i> that this 0 is the second-to-last symbol and move to q<sub>1</sub>; a following 1 reaches the accepting state q<sub>2</sub>. "
        "If the guess was wrong, that run simply dies: q<sub>1</sub> has no move on 0 and q<sub>2</sub> has no moves at all.")
 d.tip_box("When designing an NFA for \"ends in …\", keep a self-loop on the start state and spell out the suffix as a chain of states. The loop absorbs the prefix; nondeterminism picks where the suffix starts.")
+d.section_check(**checks.FULL["nfa"])
 
 d.sec_hdr("3", "Subset Construction")
 d.h2("3.1 What and why")
@@ -75,9 +78,10 @@ d.body("Some constructions are simpler if the automaton may also move <b>without
 d.src_box("ε-closure(q) is the set of states reachable from q by zero or more ε-transitions. For an ε-NFA the subset construction starts with ε-closure(q<sub>0</sub>) and uses δ<sub>D</sub>(S, a) = ε-closure(∪<sub>p∈S</sub> δ<sub>N</sub>(p, a)).",
           src=bank.ref("en", 4))
 d.tip_box("ε-closure(q) always contains q, because zero moves are allowed.")
+d.section_check(covers="3–4", **checks.FULL["subset"])
 
 practice.glossary(d, "5", "en", db.PRIMARY)
-practice.practice(d, "6", "en", (12, 10, 6, 10), db.PRIMARY)
+practice.practice(d, "6", "en", (12, 10, 6, 10), db.PRIMARY, skip={"tf": (0, 1, 9, 11, 12), "mc": (4, 5, 7, 11)})
 practice.summary(d, "7", "en", db.SUMMARY)
 d.build()
 print(OUT)

@@ -189,10 +189,22 @@ class CodeBlock(Flowable):
 
 
 STR = {
-    "en": dict(page="Page %d", toc="Contents", warn="WARNING:", tip="TIP:", orig="SOURCE", orig_tr="SOURCE"),
-    "hybrid": dict(page="Sayfa %d", toc="İçindekiler", warn="DİKKAT:", tip="İPUCU:", orig="ORİJİNAL (EN)", tr="TÜRKÇESİ"),
-    "tr": dict(page="Sayfa %d", toc="İçindekiler", warn="DİKKAT:", tip="İPUCU:", orig="KAYNAK", orig_tr="KAYNAK (Türkçe çeviri)"),
+    "en": dict(page="Page %d", toc="Contents", warn="WARNING:", tip="TIP:", orig="SOURCE", orig_tr="SOURCE",
+               chk="Check Yourself", chk_cov="Check Yourself · Sections %s", ans="Answers", c_def="Definitions",
+               c_tf="True / False (correct the false statements)", c_mc="Multiple Choice", T="True.", F="False.",
+               p_tf="T/F %d", p_mc="MC %d", p_def="Definition %d", p_ans="Answer: %s.", p_model="Model answer"),
+    "hybrid": dict(page="Sayfa %d", toc="İçindekiler", warn="DİKKAT:", tip="İPUCU:", orig="ORİJİNAL (EN)", tr="TÜRKÇESİ",
+                   chk="Kendini Test Et", chk_cov="Kendini Test Et · Bölüm %s", ans="Cevaplar", c_def="Definitions",
+                   c_tf="True / False (correct the false statements)", c_mc="Multiple Choice", T="True.", F="False.",
+                   p_tf="T/F %d", p_mc="MC %d", p_def="Definition %d", p_ans="Answer: %s.", p_model="Model answer"),
+    "tr": dict(page="Sayfa %d", toc="İçindekiler", warn="DİKKAT:", tip="İPUCU:", orig="KAYNAK", orig_tr="KAYNAK (Türkçe çeviri)",
+               chk="Kendini Test Et", chk_cov="Kendini Test Et · Bölüm %s", ans="Cevaplar", c_def="Tanım Soruları",
+               c_tf="Doğru / Yanlış (yanlış ifadeleri düzeltin)", c_mc="Çoktan Seçmeli", T="Doğru.", F="Yanlış.",
+               p_tf="D/Y %d", p_mc="ÇS %d", p_def="Tanım %d", p_ans="Cevap: %s.", p_model="Model cevap"),
 }
+
+CHK_BG = H("#FBF3E4"); CHK_BRD = CORAL; CHK_T = CORALD
+ANS_BG = H("#F1F7F6"); ANS_BRD = MID; ANS_T = DEEP
 
 
 def footer_factory(text, page_fmt="Page %d"):
@@ -365,6 +377,7 @@ class Doc:
         assert lang in STR, "lang must be en, hybrid or tr"
         self.path = path; self.f = []; self.footer_text = footer_text; self.title = title; self.author = author
         self.lang = lang; self.S = STR[lang]
+        self.checks = {"def": [], "tf": [], "mc": []}; self._nchk = 0
     def add(self, x): self.f.append(x)
     def cover(self, title_lines, sub, info_lines, bottom):
         self.f.append(Cover(title_lines, sub, info_lines, bottom)); self.f.append(PageBreak())
@@ -483,6 +496,82 @@ class Doc:
         img.hAlign = "CENTER"
         items = [img] + ([Spacer(1, 3), Paragraph(caption, ST["cap"])] if caption else [])
         self.f.append(Spacer(1, 4)); self.f.append(KeepTogether(items)); self.f.append(Spacer(1, 8))
+    def _panel(self, rows, bg, brd):
+        tb = Table([[r] for r in rows], colWidths=[TW])
+        tb.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), bg), ("LINEBEFORE", (0, 0), (0, -1), 4, brd),
+                                ("LINEABOVE", (0, 0), (-1, 0), 0.5, brd), ("LINEBELOW", (0, -1), (-1, -1), 0.5, brd),
+                                ("LINEAFTER", (0, 0), (-1, -1), 0.5, brd), ("LEFTPADDING", (0, 0), (-1, -1), 10),
+                                ("RIGHTPADDING", (0, 0), (-1, -1), 8), ("TOPPADDING", (0, 0), (-1, -1), 2.5),
+                                ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5), ("TOPPADDING", (0, 0), (-1, 0), 7),
+                                ("BOTTOMPADDING", (0, -1), (-1, -1), 8), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+        return tb
+    def section_check(self, defs=(), tf=(), mc=(), covers=None):
+        S = self.S
+        self._nchk += 1
+        hx = lambda c: "#" + c.hexval()[2:]
+        title = S["chk_cov"] % covers if covers else S["chk"]
+        q = [Paragraph('<font color="%s" size="11.5"><b>%s</b></font>' % (hx(CHK_T), title), ST["boxt"])]
+        a = [Paragraph('<font color="%s" size="11.5"><b>%s</b></font>' % (hx(ANS_T), S["ans"]), ST["boxt"])]
+        sub = lambda t, c: Paragraph('<font color="%s"><b>%s</b></font>' % (hx(c), t), ST["boxt"])
+        n = 0
+        if defs:
+            q.append(sub(S["c_def"], CHK_T))
+            for qt, ans in defs:
+                n += 1
+                q.append(Paragraph("<b>%d.</b> %s" % (n, qt), ST["q"]))
+                a.append(Paragraph("<b>%d.</b> %s" % (n, ans), ST["box"]))
+                self.checks["def"].append((self._nchk, qt, ans))
+        if tf:
+            q.append(sub(S["c_tf"], CHK_T))
+            for st, ok, why in tf:
+                n += 1
+                q.append(Paragraph("<b>%d.</b> %s" % (n, st), ST["q"]))
+                a.append(Paragraph("<b>%d. %s</b> %s" % (n, S["T"] if ok else S["F"], why), ST["box"]))
+                self.checks["tf"].append((self._nchk, st, ok, why))
+        if mc:
+            q.append(sub(S["c_mc"], CHK_T))
+            for qt, opts, key, why in mc:
+                n += 1
+                assert len(opts) == 4 and key in "abcd", "section_check mc: four options and a key a-d"
+                q.append(Paragraph("<b>%d.</b> %s" % (n, qt), ST["q"]))
+                for k, o in zip("abcd", opts):
+                    q.append(Paragraph("%s) %s" % (k, o), ParagraphStyle("qo", parent=ST["q"], leftIndent=14)))
+                a.append(Paragraph("<b>%d. %s)</b> %s" % (n, key, why), ST["box"]))
+                self.checks["mc"].append((self._nchk, qt, opts, key, why))
+        self.f.append(CondPageBreak(7 * cm)); self.f.append(Spacer(1, 6))
+        self.f.append(self._panel(q, CHK_BG, CHK_BRD)); self.f.append(Spacer(1, 6))
+        self.f.append(CondPageBreak(4 * cm))
+        self.f.append(self._panel(a, ANS_BG, ANS_BRD)); self.f.append(Spacer(1, 10))
+    def _spread(self, items, n):
+        groups = {}
+        for it in items:
+            groups.setdefault(it[0], []).append(it)
+        order = [g for _, g in sorted(groups.items())]
+        out = []
+        while len(out) < n and any(order):
+            for g in order:
+                if g and len(out) < n:
+                    out.append(g.pop(0))
+        return out
+    def practice_items(self, kind, n, start=1):
+        S = self.S
+        pg = {"tf": 3.5, "mc": 6, "def": 6}[kind]
+        picked = self._spread(self.checks[kind], n)
+        for i, it in enumerate(picked, start):
+            self.f.append(CondPageBreak(pg * cm))
+            if kind == "tf":
+                _, st, ok, why = it
+                self.q_box(S["p_tf"] % i, st)
+                self.hl_box("<b>%s</b> %s" % (S["T"] if ok else S["F"], why))
+            elif kind == "mc":
+                _, qt, opts, key, why = it
+                self.q_box(S["p_mc"] % i, [qt] + ["%s) %s" % (k, o) for k, o in zip("abcd", opts)])
+                self.hl_box("<b>%s</b> %s" % (S["p_ans"] % key, why))
+            else:
+                _, qt, ans = it
+                self.q_box(S["p_def"] % i, qt)
+                self.hl_box(ans, title=S["p_model"])
+        return len(picked)
     def build(self):
         d = BaseDocTemplate(self.path, pagesize=A4, leftMargin=LM, rightMargin=RM, topMargin=TM, bottomMargin=BM,
                             title=self.title, author=self.author, initialFontName="DV", initialFontSize=10)

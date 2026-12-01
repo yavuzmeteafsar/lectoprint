@@ -16,15 +16,17 @@ A Claude skill that turns lecture slides, textbook chapters, recitations or a ch
 
 ## What it makes
 
-Lectoprint builds one kind of output: a printable study PDF that follows the source slide by slide, explains every concept as **why → example → question**, and ends with an exam practice section and a key points summary.
+Lectoprint builds one kind of output: a printable study PDF that follows the source slide by slide, explains every concept as **why → example → question**, closes each topic with a Check Yourself block, and ends with an exam practice section and a key points summary.
 
 **Three content types**
 
-| | Lecture part | Exam practice (T/F · MC · Open-ended · Definition) |
-|---|---|---|
-| Full lecture notes | Every topic, every example, step by step | 12 · 10 · 6 · 10 (optional) |
-| Quick review | About a third of the length: main definitions, one worked example per topic, all warnings and tips | 8 · 8 · 3 · 8 |
-| Questions only | None | 15 · 15 · 15 · 15 |
+| | Lecture part | Check Yourself after each topic (Definition · T/F · MC) | Exam practice (T/F · MC · Open-ended · Definition) |
+|---|---|---|---|
+| Full lecture notes | Every topic, every example, step by step | 4 · 3 · 3 | 12 · 10 · 6 · 10 (optional) |
+| Quick review | About a third of the length: main definitions, one worked example per topic, all warnings and tips | 2 · 2 · 2 | 8 · 8 · 3 · 8 |
+| Questions only | None | None | 15 · 15 · 15 · 15 |
+
+Each Check Yourself block lists its questions first and the answers with short explanations right below. Exam practice reuses these questions first and writes new ones only to reach its counts.
 
 **Three language modes**, built for students in English-medium engineering programmes:
 
@@ -37,6 +39,7 @@ Lectoprint builds one kind of output: a printable study PDF that follows the sou
 **What sets it apart from chat-based exam tutors**
 
 - A **file you keep and print**, not a conversation you scroll back through.
+- **Check Yourself after every topic**, so you test a topic while it is fresh.
 - A **fixed question bank format** with model answers that cite the slide or page they rest on.
 - **Source discipline**: definitions are quoted verbatim, anything not in the source is labelled *Original question* or *Assumption*.
 - **Figures stay in**: automata, state diagrams and networks are redrawn exactly; everything else is cropped from the slides.
@@ -91,7 +94,7 @@ sudo apt-get install poppler-utils fonts-dejavu-core
 python3 examples/src/build_en_full.py
 python3 examples/src/build_hybrid_quick.py
 python3 examples/src/build_tr_questions.py
-python3 tests/check_pdf.py examples/Lectoprint_EN_Full_Notes.pdf:en examples/Lectoprint_Hybrid_Quick_Review.pdf:hybrid examples/Lectoprint_TR_Soru_Bankasi.pdf:tr
+python3 tests/check_pdf.py examples/Lectoprint_EN_Full_Notes.pdf:en:3 examples/Lectoprint_Hybrid_Quick_Review.pdf:hybrid:2 examples/Lectoprint_TR_Soru_Bankasi.pdf:tr:0
 ```
 
 ## License
@@ -110,15 +113,17 @@ Ders slaytlarını, kitap bölümlerini, recitation'ları ya da bir sohbeti sın
 
 ### Ne üretir?
 
-Lectoprint tek bir çıktı üretir: kaynağı slayt slayt takip eden, her kavramı **neden → örnek → soru** sırasıyla anlatan ve bir sınav pratiği bölümüyle kritik noktalar özetiyle biten, basılabilir bir çalışma PDF'i.
+Lectoprint tek bir çıktı üretir: kaynağı slayt slayt takip eden, her kavramı **neden → örnek → soru** sırasıyla anlatan, her konuyu bir Kendini Test Et bloğuyla kapatan ve bir sınav pratiği bölümüyle kritik noktalar özetiyle biten, basılabilir bir çalışma PDF'i.
 
 **Üç içerik türü**
 
-| | Konu anlatımı | Sınav pratiği (D/Y · ÇS · Açık uçlu · Tanım) |
-|---|---|---|
-| Tam konu anlatımı | Her konu, her örnek, adım adım | 12 · 10 · 6 · 10 (isteğe bağlı) |
-| Hızlı tekrar | Yaklaşık üçte bir uzunluk: ana tanımlar, her konudan bir çözümlü örnek, bütün uyarılar ve ipuçları | 8 · 8 · 3 · 8 |
-| Sadece sorular | Yok | 15 · 15 · 15 · 15 |
+| | Konu anlatımı | Her konu sonunda Kendini Test Et (Tanım · D/Y · ÇS) | Sınav pratiği (D/Y · ÇS · Açık uçlu · Tanım) |
+|---|---|---|---|
+| Tam konu anlatımı | Her konu, her örnek, adım adım | 4 · 3 · 3 | 12 · 10 · 6 · 10 (isteğe bağlı) |
+| Hızlı tekrar | Yaklaşık üçte bir uzunluk: ana tanımlar, her konudan bir çözümlü örnek, bütün uyarılar ve ipuçları | 2 · 2 · 2 | 8 · 8 · 3 · 8 |
+| Sadece sorular | Yok | Yok | 15 · 15 · 15 · 15 |
+
+Her Kendini Test Et bloğunda önce sorular gelir, hemen altında kısa açıklamalı cevaplar. Sınav pratiği önce bu soruları kullanır, sayıya ulaşmak için gerekirse yeni soru yazar.
 
 **Üç dil modu**, İngilizce eğitim veren mühendislik bölümlerindeki öğrenciler için:
 
@@ -131,6 +136,7 @@ Lectoprint tek bir çıktı üretir: kaynağı slayt slayt takip eden, her kavra
 **Sohbet tabanlı sınav asistanlarından farkı**
 
 - Geri kaydırarak bulmaya çalıştığın bir sohbet değil, **saklayıp basabileceğin bir dosya**.
+- **Her konudan sonra Kendini Test Et**: konuyu henüz tazeyken kendini test edersin.
 - Dayandığı slayt ya da sayfayı gösteren model cevaplarla **sabit bir soru bankası formatı**.
 - **Kaynak disiplini**: tanımlar birebir alıntılanır, kaynakta olmayan her şey *Özgün soru* ya da *Varsayım* olarak etiketlenir.
 - **Şekiller kaybolmaz**: otomatlar, durum diyagramları ve ağlar birebir yeniden çizilir; geri kalan her şey slayttan kırpılır.
@@ -185,7 +191,7 @@ sudo apt-get install poppler-utils fonts-dejavu-core
 python3 examples/src/build_en_full.py
 python3 examples/src/build_hybrid_quick.py
 python3 examples/src/build_tr_questions.py
-python3 tests/check_pdf.py examples/Lectoprint_EN_Full_Notes.pdf:en examples/Lectoprint_Hybrid_Quick_Review.pdf:hybrid examples/Lectoprint_TR_Soru_Bankasi.pdf:tr
+python3 tests/check_pdf.py examples/Lectoprint_EN_Full_Notes.pdf:en:3 examples/Lectoprint_Hybrid_Quick_Review.pdf:hybrid:2 examples/Lectoprint_TR_Soru_Bankasi.pdf:tr:0
 ```
 
 ### Lisans

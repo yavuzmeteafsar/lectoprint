@@ -16,7 +16,7 @@ Before writing anything, ask the four questions below **in a single message**. S
 
 1. **Language mode** — "The default is English. Would you like hybrid (Turkish explanations with the English originals) or fully Turkish instead?" Default: `en`.
 2. **Content type** — "Full lecture notes, a quick review, or questions only?" Default: full.
-3. **Questions at the end** — only if the answer to 2 is *full lecture notes*: "Should I add the exam practice section at the end?" Default: yes. Quick review always includes questions; do not ask.
+3. **Questions at the end** — only if the answer to 2 is *full lecture notes*: "Should I add the exam practice section at the end?" Default: yes. Quick review always includes questions; do not ask. The Check Yourself blocks after each topic (Section 4.5) are always included and are not part of this question.
 4. **Figures** — only if the source contains slides or PDF pages with figures: "Should I include figures from the slides as screenshots?" Default: yes. Do not ask when the source is only the chat.
 
 If the answer to 4 is **no**, tell the user in one sentence before starting, in the chosen language: *"No screenshots will be added. Figures that can be redrawn exactly (automata, graphs, networks) will still be drawn; for the rest the caption points to the source page."*
@@ -76,6 +76,7 @@ Each topic section, in this order:
 5. **Step-by-step solution** — each step under its own `h3`. One operation per step; every intermediate result in a `grid` or `formula`/`math` box. Never jump to "the result is…"; show where each cell comes from.
 6. **Figure** — if the source has a figure for this topic, it goes in before the solution (Section 5).
 7. **Boxes** — traps in `warn_box`, shortcuts in `tip_box`, source comparisons in `info_box`.
+8. **Check Yourself** — the section's question block with its answers right below it (Section 4.5).
 
 After the topic sections: **Glossary**, then **Exam Practice** (if requested), then the **Key Points Summary** last (Section 4.4).
 
@@ -88,7 +89,7 @@ Style notes:
 
 For the night before the exam. The lecture part is about one third the length of full notes. Per topic:
 
-- **Keep**: a 1–2 paragraph "what and why"; the main definitions in `src_box` (secondary ones go to the glossary); **one** worked example — the most representative one in the source — with its steps collected in a single `grid` or `formula`/`math` box instead of separate `h3` steps; **all** `warn_box` and `tip_box` content.
+- **Keep**: a Check Yourself block at the end with 2 definition, 2 true/false and 2 multiple-choice questions (Section 4.5); a 1–2 paragraph "what and why"; the main definitions in `src_box` (secondary ones go to the glossary); **one** worked example — the most representative one in the source — with its steps collected in a single `grid` or `formula`/`math` box instead of separate `h3` steps; **all** `warn_box` and `tip_box` content.
 - **Drop**: second and later examples, separate `h3` step headings, analogies, long derivations.
 - **Figures**: only the ones that belong to the kept example.
 
@@ -115,6 +116,7 @@ A short cover and contents page, then straight into Exam Practice with the quest
 | Questions only | 15 | 15 | 15 (6) | 15 |
 
 - Start with an `info_box` "Note": whether the source has its own question bank, and that the questions here are Original.
+- **Reuse the Check Yourself questions first.** For each of T/F, multiple choice and definition, call `k = d.practice_items("tf" | "mc" | "def", n)`: it prints up to n questions already written in the section checks, spread across sections, in this section's format, and returns how many it printed. Write new questions only for the remaining `n - k`, numbered from `k + 1`, and never repeat a reused question in other words. Open-ended questions are not in the checks, so they are always new. In questions-only mode there are no checks and `practice_items` returns 0.
 - **True / False**: `q_box("T/F n", statement)` + `hl_box("<b>True/False.</b> short reason (slide n)")`. Balance True and False. Build false statements from the source's typical traps (numbers, line types, direction, "only one", "always").
 - **Multiple choice**: `q_box("MC n", [question, "a) …", "b) …", "c) …", "d) …"])` + `hl_box("<b>Answer: x.</b> reason (slide n)")`. Include "which is NOT" and interpretation questions; spread the correct letters.
 - **Open-ended**: `q_box("OE n" or "OE n (Scenario)", question)` + `hl_box([paragraphs], title="Model answer")`. Scenario questions ask for a diagram, model or decision for a given system, answered only with the source's notation.
@@ -123,6 +125,20 @@ A short cover and contents page, then straight into Exam Practice with the quest
 - Every answer rests only on source definitions and cites a slide or page.
 - In `tr` mode labels become "D/Y n", "ÇS n", "AU n" / "AU n (Senaryo)", "Tanım n"; answer lines "Doğru/Yanlış", "Cevap: x", title "Model cevap".
 - **Write each question type in its own file** (`part_tf.py`, `part_mc.py`, `part_oe.py`, `part_def.py`) and run them from `build.py`. Large banks do not fit in one response; splitting keeps every file complete.
+
+### 4.5 Check Yourself
+
+Every topic section of full notes and quick review ends with a Check Yourself block, so that the student tests a topic while it is fresh and the section checks together can replace most of a separate question bank.
+
+- **Where**: after the last content of a topic section (`sec_hdr` with `DEEP`), before the next `sec_hdr`. Not after `h2` subsections. A topic section too short to support distinct questions (for example one definition and a box) shares one block with the next topic section, placed after the later one, with `covers="3–4"`; if it is the last topic section, it shares with the previous one.
+- **Counts**, fixed per block: full notes 4 definition, 3 true/false, 3 multiple choice; quick review 2, 2, 2.
+- **Layout**: all questions first without answers, then the Answers block directly below with every answer and its explanation. `section_check` draws both; do not build them from `q_box`/`hl_box`.
+- **Scope**: only what has been covered in this section and earlier ones. Never ask about something explained later.
+- **Definition questions**: "Define X", "What does it mean that…", "Distinguish X from Y". The answer is the source's definition with its keywords in `<b>`, plus one clause on why the keyword matters.
+- **True/false**: balance True and False; build false statements from the source's typical traps (numbers, direction, "only one", "always", DFA/NFA-style swaps). A False answer must give the corrected statement.
+- **Multiple choice**: four options, distractors taken from neighbouring concepts in the same section (the confusions a student would actually make), correct letters spread.
+- **Explanations**: short but aimed at learning, usually one or two sentences. Say why the answer is right; for False give the correction; for multiple choice also say why the most tempting wrong option is wrong. End with the slide or page.
+- **Language**: questions, options, answers and explanations follow the questions row of the table in Section 2 (English in `en` and `hybrid`, Turkish in `tr`); no Turkish hints in hybrid. The builder sets the block titles.
 
 **Key Points Summary** — always the last section, `sec_hdr(no, title, bg=SUMMARY)`; title: *Key Exam Points* / *Sınav Kritik Noktaları Özeti*. One `hl_box` per point.
 
@@ -179,6 +195,8 @@ When the user is preparing for a specific quiz (for example a question a friend 
 | `h2`, `h3`, `body`, `bullets([..])`, `sp(h)` | Headings, paragraphs, lists. ReportLab mini-HTML works: `<b>`, `<i>`, `<sub>`, `<super>`, `<font color>`. |
 | `src_box(orig, tr=None, src)` | Source quote. `orig` is the original text, `tr` its Turkish translation; the builder shows what the mode requires. String or list. |
 | `q_box(label, lines)` | Question box. |
+| `section_check(defs, tf, mc, covers=None)` | Check Yourself block plus its Answers block (Section 4.5). `defs`: `[(question, answer)]`; `tf`: `[(statement, True/False, explanation)]`; `mc`: `[(question, [a, b, c, d], "b", explanation)]`. `covers="3–4"` when two topic sections share a block. The questions are stored for `practice_items`. |
+| `practice_items(kind, n, start=1)` | In Exam Practice: prints up to n stored check questions of `kind` (`"tf"`, `"mc"`, `"def"`) as `q_box` + `hl_box`, numbered from `start`; returns how many it printed. |
 | `info_box(title, text)`, `warn_box(text)`, `tip_box(text)`, `hl_box(text, title)` | Coloured boxes; `text` is a string or a list of paragraphs. |
 | `formula(lines)` | Monospace box for step-by-step calculations. |
 | `math(lines, fs=13)` | Display maths: each line is a LaTeX mathtext string (`r"\int_0^1 x^2\,dx = \frac{1}{3}"`). |
@@ -199,7 +217,7 @@ When the user is preparing for a specific quiz (for example a question a friend 
 
 ## 9. Check and deliver
 
-1. Preview: `pdftoppm -png -r 60 out.pdf prev/pg`, combine pages into sheets of six with PIL and look at each. Look at diagram and table-heavy pages at `-r 110`. Check for overflowing text, broken tables, overlapping diagram labels, loop labels outside their box, empty pages. **Figure check**: count the figures in the source and confirm each one is in the PDF (drawn, screenshot, or "see source" line), and that crops are complete and legible.
+1. Preview: `pdftoppm -png -r 60 out.pdf prev/pg`, combine pages into sheets of six with PIL and look at each. Look at diagram and table-heavy pages at `-r 110`. Check for overflowing text, broken tables, overlapping diagram labels, loop labels outside their box, empty pages. **Check Yourself check**: every topic section (or shared pair) ends with exactly one block with the counts of Section 4.5, and the Answers block follows it. **Figure check**: count the figures in the source and confirm each one is in the PDF (drawn, screenshot, or "see source" line), and that crops are complete and legible.
 2. Language check: `pdffonts out.pdf` must list only embedded DejaVu fonts for text. In hybrid and tr modes `pdftotext out.pdf -` must not contain ASCII-flattened Turkish such as "Donusum", "Adim", "icin", "cunku". In tr mode there must be no untranslated English sentences outside acronyms and the parenthesised first definitions.
 3. Fix and rebuild if needed.
 4. Copy the PDF to the outputs folder with a meaningful name (e.g. `Automata_NFA_to_DFA_QuickReview.pdf`) and send it to the user.
