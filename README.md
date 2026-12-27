@@ -12,6 +12,8 @@ A Claude skill that turns lecture slides, textbook chapters, recitations or a ch
 
 *Lecto-* comes from Latin *lectus*, "read", the same root as *lecture*.
 
+> **Sibling skill:** [Lectoprint Pro](https://github.com/yavuzmeteafsar/lectoprint-pro) is for learning a topic in depth and working through recitation or homework questions step by step.
+
 ![Lectoprint sample pages](docs/preview.png)
 
 ## What it makes
@@ -110,6 +112,8 @@ python3 tests/check_pdf.py examples/Lectoprint_EN_Full_Notes.pdf:en:3 examples/L
 Ders slaytlarını, kitap bölümlerini, recitation'ları ya da bir sohbeti sınava hazır bir çalışma PDF'ine çeviren bir Claude skill'i.
 
 *Lecto-*, Latince "okunmuş" anlamına gelen *lectus*'tan gelir; *lecture* kelimesiyle aynı köktür.
+
+> **Kardeş skill:** [Lectoprint Pro](https://github.com/yavuzmeteafsar/lectoprint-pro), bir konuyu derinlemesine öğrenmek ve recitation ya da ödev sorularını adım adım çözmek için.
 
 ### Ne üretir?
 
